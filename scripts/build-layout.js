@@ -23,7 +23,7 @@ const { ROOT, readData } = require('./data-io');
 
 const D3_URL = 'https://cdnjs.cloudflare.com/ajax/libs/d3/7.9.0/d3.min.js';
 // keep in sync with app.js
-const UNIVERSE_ORDER = ['Earth-199999', 'Earth-616', 'Earth-828', 'Earth-10005', 'Earth-96283', 'Earth-120703', 'Spider-Verse', 'Earth-688', 'Earth-838', 'Earth-89521', 'What-If', 'Beyond'];
+const UNIVERSE_ORDER = ['Earth-199999', 'Earth-616', 'Earth-828', 'Earth-10005', 'Earth-96283', 'Earth-120703', 'Spider-Verse', 'Earth-688', 'Earth-838', 'Earth-89521', 'What-If', 'Beyond', 'Earth-1218'];
 const charRadius = d => Math.max(6, Math.min(24, 5 + Math.sqrt(d.degree || 1) * 3.6));
 
 async function loadD3() {

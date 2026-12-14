@@ -381,6 +381,28 @@ function buildCharGraph(){
   }
 
   const defs = svg.append('defs');
+
+  defs.append('marker')
+
+    .attr('id', 'directed-arrow')
+
+    .attr('viewBox', '0 -5 10 10')
+
+    .attr('refX', 9)
+
+    .attr('refY', 0)
+
+    .attr('markerWidth', 6)
+
+    .attr('markerHeight', 6)
+
+    .attr('orient', 'auto')
+
+    .append('path')
+
+    .attr('d', 'M0,-5L10,0L0,5')
+
+    .attr('fill', '#c084fc');
   if (CHAR_LAYOUT === 'universe') {
     // universe/cluster labels only — no rays connecting them to the hub (they read as noise)
     const gl = g.append('g').attr('class','uni-labels');
@@ -397,7 +419,9 @@ function buildCharGraph(){
     .attr('class','link')
     .attr('stroke', d=>EDGE_COLORS[d.type]||'#888')
     .style('stroke-width', d=>`calc(${d.type==='team'?1:1.4}px * var(--ls, 1))`)
-    .attr('stroke-dasharray', d=>d.type==='enemy'?'4,3':null);
+    .attr('stroke-dasharray', d=>d.type==='enemy'?'4,3':null)
+
+    .attr('marker-end', d=>d.directed ? 'url(#directed-arrow)' : null);
 
   nodeSel = g.append('g').attr('class','nodes').selectAll('g.node').data(currentNodes).join('g').attr('class','node')
     .call(drag(sim));
@@ -1123,6 +1147,25 @@ function showCharDetail(d){
   h += `<div><button class="act-btn" id="path-btn">${ic('navigation')}${u.path_btn}</button></div>`;
   h += `<div style="margin-top:10px"><a class="wiki" target="_blank" href="${d.wiki_url}">${u.wiki_link}</a></div>`;
   renderDetail(h);
+
+  const biography = LANG === 'ru' ? d.bio_ru : d.bio_en;
+
+  if (biography) {
+
+    const bioEl = document.createElement('div');
+
+    bioEl.className = 'character-bio';
+
+    bioEl.textContent = biography;
+
+    bioEl.style.cssText = 'margin:12px 0 16px;line-height:1.6;color:var(--text);font-size:13px;';
+
+    const heading = detailBody.querySelector('h2');
+
+    if (heading) heading.after(bioEl);
+
+  }
+
   const pb = document.getElementById('path-btn');
   if (pb) pb.addEventListener('click', ()=>{ startPath(d.id); });
   detailBody.querySelectorAll('[data-goto]').forEach(el=>el.addEventListener('click',()=>{
