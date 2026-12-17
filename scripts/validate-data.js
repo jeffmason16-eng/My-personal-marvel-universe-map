@@ -83,4 +83,4 @@ for (const w of warnings) console.log('warn  ' + w);
 for (const e of errors) console.log('ERROR ' + e);
 console.log(`\n${C.nodes.length} characters · ${C.edges.length} links · ${S.nodes.length} stories · ${K.nodes.length} comics`);
 console.log(`${errors.length} error(s), ${warnings.length} warning(s)`);
-process.exit(errors.length ? 1 : 0);
+process.exit(errors.length ? 1 : 0)
