@@ -127,6 +127,7 @@ let activeStoryTypes = new Set(['movie','tv_series','one_shot']);
 
 const svg = d3.select('#graph');
 const g = svg.append('g');
+const personalG = svg.append('g').attr('class', 'personal-layer');
 // far = labels hidden; lod = (phones only, see styles.css) avatars hidden while zoomed out
 // Semantic zoom: past 1× the distances keep growing with the zoom, but nodes, labels and
 // link strokes grow much slower (k^0.45) — zooming in pulls a crowded cluster apart and
@@ -137,6 +138,7 @@ let hiresTimer = null;
 const zoomBehavior = d3.zoom().scaleExtent([0.1,12]).on('zoom', ev => {
   const k = ev.transform.k;
   g.attr('transform', ev.transform);
+  personalG.attr('transform', ev.transform);
   svg.classed('far', k < 0.4).classed('lod', k < 0.6);
   const ns = k > 1 ? Math.pow(k, -0.55) : 1;
   if (Math.abs(ns - nodeScale) > 0.004 || (ns === 1 && nodeScale !== 1)) {
@@ -177,6 +179,18 @@ const store = {
   get(k, def){ try { const v = localStorage.getItem('mum6_'+k); return v===null ? def : JSON.parse(v); } catch(e){ return def; } },
   set(k, v){ try { localStorage.setItem('mum6_'+k, JSON.stringify(v)); } catch(e){} }
 };
+
+// ---------- Personal universe data ----------
+let personalProfiles = store.get('personalProfiles', []);
+let personalLocations = store.get('personalLocations', []);
+let personalRifts = store.get('personalRifts', []);
+
+function savePersonalData(){
+  store.set('personalProfiles', personalProfiles);
+  store.set('personalLocations', personalLocations);
+  store.set('personalRifts', personalRifts);
+}
+
 const REDUCED_MOTION = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
 
 // ---------- v6: поиск пути между персонажами ----------
@@ -1553,7 +1567,7 @@ const MSheet = (function(){
     if (!tabbar) return;
     tabbar.querySelectorAll('[data-tab]').forEach(b=>{
       const t = b.getAttribute('data-tab');
-      const on = (t==='filters') ? current==='filters' : (t===MODE && current!=='filters');
+      const on = (t==='filters') ? current==='filters' : (t==='personal') ? current==='personal' : (t===MODE && current!=='filters' && current!=='personal');
       b.classList.toggle('active', on);
     });
   }
@@ -1619,6 +1633,11 @@ const MSheet = (function(){
         if (t === 'filters') {
           if (current==='filters') { close(); }
           else { open('filters', { title:UI().filters_btn, contentEl:filtersEl2 }); }
+          return;
+        }
+        if (t === 'personal') {
+          if (current==='personal') close();
+          else open('personal', { title:'Personal Universe', contentEl:document.getElementById('personal-panel') });
           return;
         }
         close();
